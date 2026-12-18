@@ -26,7 +26,9 @@ Windows では `.venv\Scripts\python app.py`。動画サムネイルには ffmpe
 
 ## アーキテクチャ
 
-単一モジュール `app.py`(FastAPI)+ 素の JS/CSS(`static/`)+ Jinja2 テンプレート 1 枚(`templates/index.html`)。ビルド工程はない。
+単一モジュール `app.py`(FastAPI)+ 素の JS/CSS(`static/`)+ Jinja2 テンプレート 2 枚(`templates/index.html` / `templates/root.html`)。ビルド工程はない。
+
+一覧画面は `GALLERY_PATH`(`/images`)で返す。ルート `/` は一覧を出さず、`ROOT_MESSAGE`(「ページが読み込めませんでした」)だけの `root.html` を返す。`static/app.js` の API・画像の URL はすべて絶対パスなので、一覧画面のパスを変えても JS 側の修正は要らない。
 
 ### 設定
 
