@@ -30,6 +30,10 @@ except ImportError as e:
 DEFAULT_SITE_TITLE = "ギャラリー"
 SITE_TITLE = getattr(config, "SITE_TITLE", DEFAULT_SITE_TITLE)
 
+# 一覧画面のパス。ルート(/)には一覧を出さず、ROOT_MESSAGE だけの画面を返す
+GALLERY_PATH = "/images"
+ROOT_MESSAGE = "ページが読み込めませんでした"
+
 BASE_DIR = Path(__file__).resolve().parent
 THUMB_DIR = BASE_DIR / "thumbnails"
 CACHE_DIR = BASE_DIR / "cache"
@@ -516,7 +520,7 @@ async def lifespan(_: FastAPI):
     scan_items()
     if not FFMPEG:
         print("[warn] ffmpeg が見つかりません。動画のサムネイルは代替表示になります")
-    print(f"[info] access from same WiFi: http://{get_local_ip()}:{PORT}")
+    print(f"[info] access from same WiFi: http://{get_local_ip()}:{PORT}{GALLERY_PATH}")
     yield
 
 
@@ -526,6 +530,11 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 
 @app.get("/", response_class=HTMLResponse)
+def root(request: Request):
+    return templates.TemplateResponse(request, "root.html", {"message": ROOT_MESSAGE})
+
+
+@app.get(GALLERY_PATH, response_class=HTMLResponse)
 def index(request: Request):
     return templates.TemplateResponse(request, "index.html", {"title": SITE_TITLE})
 
